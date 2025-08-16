@@ -1,0 +1,44 @@
+import http from '../util/request.js'; // 引入封装好的 HTTP 请求工具
+
+export default {
+    // 新增活动
+    add: (obj) => {
+        return http({
+            url: '/api/event',          // 后端活动新增接口地址
+            method: 'POST',             // HTTP 请求方式：新增用 POST
+            data: obj,                  // 请求体数据（活动信息对象）
+            headers: {
+                'Content-Type': 'application/json' // 以 JSON 格式传递数据
+            }
+        });
+    },
+
+    // 编辑活动
+    edit: (obj) => {
+        return http({
+            url: '/api/event',          // 后端活动更新接口地址
+            method: 'PUT',              // HTTP 请求方式：修改用 PUT
+            data: obj,                  // 请求体数据（修改后的活动信息）
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+    },
+
+    // 删除活动
+    del: (id) => {
+        return http({
+            url: '/api/event/' + id,    // 后端活动删除接口，id 通过路径参数传递
+            method: 'DELETE'            // HTTP 请求方式：删除用 DELETE
+        });
+    },
+
+    // 分页查询活动列表
+    page: (obj) => {
+        return http({
+            url: '/api/event/page',     // 后端分页查询接口
+            method: 'GET',              // HTTP 请求方式：获取数据用 GET
+            params: obj                 // GET 请求参数（页码、每页数量、查询条件等）
+        });
+    }
+}
