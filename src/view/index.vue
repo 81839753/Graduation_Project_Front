@@ -30,21 +30,12 @@ const menuData = ref([
     name: '活动管理', icon: 'Notebook', children: [
       {name: '活动列表', icon: 'Document', path: "/event"},
       {name: '活动评论', icon: 'ChatLineRound', path: "/comment"},
+      {name: '活动参与情况', icon: 'Connection', path: "/participant"},
     ]
   },
   {
     name: '审核管理', icon: 'EditPen', children: [
       {name: '审核列表', icon: 'Notification', path: "/approval"},
-    ]
-  },
-  {
-    name: '教练管理', icon: 'Avatar', children: [
-      {name: '教练列表', icon: 'List', path: "coach"},
-    ]
-  },
-  {
-    name: '管理员管理', icon: 'Lock', children: [
-      {name: '管理员列表', icon: 'Setting', path: "admin"},
     ]
   },
 ]);
