@@ -41,5 +41,6 @@ export default {
             method: 'GET',               // HTTP 请求方式：获取数据用 GET
             params: obj                  // GET 请求参数（例如页码、每页数量、查询条件等）
         });
+
     }
 }

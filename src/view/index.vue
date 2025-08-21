@@ -1,40 +1,40 @@
 <script setup>
 import {reactive, ref} from 'vue';
 import router from '@/router';
-// import loginApi from '@/api/login.js';
+import loginApi from '../api/login_api.js';
 // import { adminStore, tokenStore } from '../store/store.js';
 const activeIndex = ref('1')
 
 // 取出当前登录用户的信息
 const loginAdmin = ref({
-  name: "未登录",
+  username: "未登录",
 });
 // file:/D:/workspace/demoB/src/view/
-// getLoginAdmin();
+getLogin();
 
 // 菜单  用户管理， 分类管理， 商品管理
 const menuData = ref([
   {
-    name: '用户管理', icon: 'GobletFull', children: [
-      {name: '用户列表', icon: 'User', path: "/user"}
+    name: '用户管理', icon: 'User', children: [
+      {name: '用户列表', icon: 'UserFilled', path: "/user"}
     ]
   },
 
   {
-    name: '预约管理', icon: 'GobletFull', children: [
-      {name: '预约列表', icon: 'GobletSquareFull', path: "/reserve"},
-      {name: '数据统计', icon: 'TrendCharts', path: "/charts"},
+    name: '通知管理', icon: 'Bell', children: [
+      {name: '通知列表', icon: 'Menu', path: "/notification"},
+      {name: '阅读记录', icon: 'TrendCharts', path: "/notificationread"},
     ]
   },
   {
-    name: '课程管理', icon: 'Notebook', children: [
+    name: '活动管理', icon: 'Notebook', children: [
       {name: '活动列表', icon: 'Document', path: "/event"},
-      {name: '课程日历', icon: 'Calendar', path: "/courseCalendar"},
+      {name: '活动评论', icon: 'ChatLineRound', path: "/comment"},
     ]
   },
   {
-    name: '会员管理', icon: 'User', children: [
-      {name: '会员列表', icon: 'UserFilled', path: "/member"},
+    name: '审核管理', icon: 'EditPen', children: [
+      {name: '审核列表', icon: 'Notification', path: "/approval"},
     ]
   },
   {
@@ -49,11 +49,16 @@ const menuData = ref([
   },
 ]);
 
-// async function getLoginAdmin(){
-//   const res=await loginApi.getloginbean();
-//   loginAdmin.value=res;
-//   adminStore().update(res);
-// }
+async function getLogin(){
+  let token = localStorage.getItem('token')
+  if (!token) {
+    //跳转登录页面
+    router.push('/login');
+  }
+  const res=await loginApi.logininfo();
+  loginAdmin.value=res;
+  // adminStore().update(res);
+}
 // 用户下拉菜单的点击
 function handleSelect(key, keyPath) {
   if (key == 'logout') {
@@ -110,7 +115,7 @@ const isCollapse = ref(false);
               <el-icon>
                 <Stamp></Stamp>
               </el-icon>
-              {{ loginAdmin ? loginAdmin.name : '没登录' }}
+              {{ loginAdmin ? loginAdmin.username : '没登录' }}
             </template>
             <el-menu-item index="1-1">修改信息</el-menu-item>
             <el-menu-item index="1-2">重置密码</el-menu-item>

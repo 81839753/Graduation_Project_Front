@@ -1,6 +1,6 @@
 import http from '../util/request.js'; // 引入封装好的 HTTP 请求工具
 
-export default {
+export const api = {
     // 新增活动
     add: (obj) => {
         return http({
@@ -41,4 +41,4 @@ export default {
             params: obj                 // GET 请求参数（页码、每页数量、查询条件等）
         });
     }
-}
+};
