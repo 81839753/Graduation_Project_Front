@@ -2,7 +2,11 @@
 import {reactive, ref} from 'vue';
 import router from '@/router';
 import loginApi from '../api/login_api.js';
+import userAPI from '../api/user_api.js';
+import {ElMessage} from "element-plus";
 // import { adminStore, tokenStore } from '../store/store.js';
+
+
 const activeIndex = ref('1')
 
 // 取出当前登录用户的信息
@@ -40,22 +44,101 @@ const menuData = ref([
   },
 ]);
 
-async function getLogin(){
+async function getLogin() {
   let token = localStorage.getItem('token')
   if (!token) {
     //跳转登录页面
     router.push('/login');
   }
-  const res=await loginApi.logininfo();
-  loginAdmin.value=res;
+  const res = await loginApi.logininfo();
+  loginAdmin.value = res;
   // adminStore().update(res);
 }
+
+const editDialogVisible = ref(false);
+const editFormRef = ref();
+const editForm = reactive({
+  username: '',
+  email: '',
+  phone: '',
+  photo: ''
+});
+const editRules = {
+  username: [{required: true, message: '请输入用户名', trigger: 'blur'}],
+  email: [{type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change']}],
+  phone: [{pattern: /^1\d{10}$/, message: '请输入11位手机号', trigger: 'blur'}]
+};
+
 // 用户下拉菜单的点击
-function handleSelect(key, keyPath) {
-  if (key == 'logout') {
-    // 用户退出
-    logout();
+function handleSelect(key) {
+  if (key === 'logout') return logout();
+  if (key === '1-1') return openEditDialog();
+  if (key === '1-2') return openResetPwdDialog();
+}
+
+async function openEditDialog() {
+  // 用当前登录信息预填
+  editForm.username = loginAdmin.value?.username || '';
+  editForm.email = loginAdmin.value?.email || '';
+  editForm.phone = loginAdmin.value?.phone || '';
+  editForm.photo = loginAdmin.value?.photo || '';
+  editDialogVisible.value = true;
+}
+
+async function submitEdit() {
+  editFormRef.value?.validate(async (valid) => {
+    if (!valid) return;
+    try {
+      // 直接调用你已有的编辑接口
+      await userAPI.edit({
+        username: editForm.username,
+        email: editForm.email,
+        phone: editForm.phone,
+        photo: editForm.photo
+      }); // user_api.js 的 edit 方法已是 PUT /api/user，传对象即可
+      ElMessage.success('保存成功');
+      editDialogVisible.value = false;
+      await getLogin(); // 刷新头部昵称等
+    } catch (e) {
+      ElMessage.error('保存失败');
+    }
+  });
+}
+//---------
+const token = localStorage.getItem('token') || '';
+const authHeaders = { Authorization: 'Bearer ' + token };
+
+      function beforeAvatarUpload(file) {
+          const isImage = file.type.startsWith('image/');
+          const isLt2M = file.size / 1024 / 1024 < 2;
+          if (!isImage) ElMessage.error('请上传图片文件');
+          if (!isLt2M) ElMessage.error('图片需小于 2MB');
+          return isImage && isLt2M;
+        }
+
+function handleUploadSuccess(res) {
+  // 有时服务端会返回字符串，这里做个兼容
+  if (typeof res === 'string') {
+    try { res = JSON.parse(res) } catch { /* 忽略 */ }
   }
+
+  // 按你的返回结构取值
+  const ok = (res?.code === 200 || res?.success === true);
+  const url = typeof res?.data === 'string' ? res.data : '';
+
+  if (!ok || !url) {
+    ElMessage.error('上传成功但未拿到图片地址');
+    console.log('upload response:', res);
+    return;
+  }
+
+  editForm.photo = url;            // 更新表单里的头像地址
+  ElMessage.success('头像上传成功，记得点击“保存”提交修改');
+}
+
+
+function openResetPwdDialog() {
+  ElMessage.info('这里可以打开“重置密码”对话框（留待实现）');
 }
 
 // 左侧菜单动作
@@ -78,7 +161,6 @@ function logout() {
 // 左侧菜单展开折叠
 const isCollapse = ref(false);
 </script>
-
 
 
 <template>
@@ -158,6 +240,57 @@ const isCollapse = ref(false);
         </el-main>
       </el-container>
     </el-container>
+
+
+    <!-- 修改信息对话框 -->
+    <el-dialog
+        v-model="editDialogVisible"
+        title="修改信息"
+        width="520px"
+        destroy-on-close>
+      <el-form ref="editFormRef" :model="editForm" :rules="editRules" label-width="90px">
+        <el-form-item label="用户名" prop="username">
+          <el-input v-model="editForm.username" placeholder="请输入用户名"/>
+        </el-form-item>
+        <el-form-item label="邮箱" prop="email">
+          <el-input v-model="editForm.email" placeholder="example@domain.com"/>
+        </el-form-item>
+        <el-form-item label="手机号" prop="phone">
+          <el-input v-model="editForm.phone" placeholder="11位手机号"/>
+        </el-form-item>
+        <!-- 头像上传：点击当前头像即可更换 -->
+        <el-form-item label="头像">
+          <el-upload
+              class="avatar-uploader"
+              action="/api/upload/file"
+              name="file"
+              :headers="authHeaders"
+              :show-file-list="false"
+              accept="image/*"
+              :before-upload="beforeAvatarUpload"
+              :on-success="handleUploadSuccess"
+          >
+            <!-- slot 区域就是可点击区域 -->
+            <img
+                v-if="editForm.photo"
+                :src="editForm.photo"
+                class="avatar"
+                alt="avatar"
+            />
+            <div v-else class="avatar placeholder">
+              <el-icon><Plus/></el-icon>
+              <span>上传头像</span>
+            </div>
+          </el-upload>
+          <div class="hint">点击头像选择图片，上传后需要点“保存”才会写入数据库。</div>
+        </el-form-item>
+
+      </el-form>
+      <template #footer>
+        <el-button @click="editDialogVisible=false">取消</el-button>
+        <el-button type="primary" @click="submitEdit">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -166,47 +299,43 @@ const isCollapse = ref(false);
 .flex-grow {
   flex-grow: 1;
 }
-
 .common-layout,
-.el-container {
-  height: 100%;
-}
-
-.el-header {
-  --el-header-padding: 0;
-  --el-header-height: 80px;
-  box-sizing: border-box;
-  flex-shrink: 0;
-  height: var(--el-header-height);
-  padding: var(--el-header-padding);
-}
-
-.el-menu--horizontal {
-  height: 80px;
-}
-
-.el-aside {
-  background-color: #0c1d40;
-}
-
-.el-main {
-  padding: 0px;
-}
-
-.el-menu {
-  border-width: 0px;
-}
-
-.el-menu-item {
-  font-size: 16px;
-}
-
 .el-menu-demo {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
 }
 
-.el-sub-menu__title {
-  font-size: 16px;
+.avatar-uploader .el-upload {
+  border: 1px dashed var(--el-border-color);
+  border-radius: 50%;
+  cursor: pointer;
+  overflow: hidden;
+  transition: .2s;
 }
+.avatar-uploader .el-upload:hover {
+  border-color: var(--el-color-primary);
+}
+.avatar {
+  width: 100px;
+  height: 100px;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.avatar.placeholder {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #909399;
+}
+.hint {
+  font-size: 12px;
+  color: #909399;
+  margin-left: 12px;
+}
+
 
 </style>
