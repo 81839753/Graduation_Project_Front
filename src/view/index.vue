@@ -3,7 +3,7 @@ import {reactive, ref} from 'vue';
 import router from '@/router';
 import loginApi from '../api/login_api.js';
 import userAPI from '../api/user_api.js';
-import {ElMessage} from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 // import { adminStore, tokenStore } from '../store/store.js';
 
 
@@ -73,7 +73,7 @@ const editRules = {
 function handleSelect(key) {
   if (key === 'logout') return logout();
   if (key === '1-1') return openEditDialog();
-  if (key === '1-2') return openResetPwdDialog();
+  if (key === '1-2') return quickResetPwd(); // 极简改密
 }
 
 async function openEditDialog() {
@@ -104,22 +104,27 @@ async function submitEdit() {
     }
   });
 }
+
 //---------
 const token = localStorage.getItem('token') || '';
 const authHeaders = { Authorization: 'Bearer ' + token };
 
-      function beforeAvatarUpload(file) {
-          const isImage = file.type.startsWith('image/');
-          const isLt2M = file.size / 1024 / 1024 < 2;
-          if (!isImage) ElMessage.error('请上传图片文件');
-          if (!isLt2M) ElMessage.error('图片需小于 2MB');
-          return isImage && isLt2M;
-        }
+
+function beforeAvatarUpload(file) {
+  const isImage = file.type.startsWith('image/');
+  const isLt2M = file.size / 1024 / 1024 < 2;
+  if (!isImage) ElMessage.error('请上传图片文件');
+  if (!isLt2M) ElMessage.error('图片需小于 2MB');
+  return isImage && isLt2M;
+}
 
 function handleUploadSuccess(res) {
   // 有时服务端会返回字符串，这里做个兼容
   if (typeof res === 'string') {
-    try { res = JSON.parse(res) } catch { /* 忽略 */ }
+    try {
+      res = JSON.parse(res)
+    } catch { /* 忽略 */
+    }
   }
 
   // 按你的返回结构取值
@@ -160,6 +165,41 @@ function logout() {
 
 // 左侧菜单展开折叠
 const isCollapse = ref(false);
+
+
+async function quickResetPwd() {
+  try {
+    // 第一次输入：新密码
+    const { value: pwd1 } = await ElMessageBox.prompt('请输入新密码', '重置密码', {
+      inputType: 'password',
+      confirmButtonText: '下一步',
+      cancelButtonText: '取消',
+      inputValidator: v => (v && v.length >= 6) || '至少 6 位',
+    });
+
+    // 第二次输入：确认新密码（必须与第一次一致）
+    const { value: pwd2 } = await ElMessageBox.prompt('请再次输入新密码确认', '确认新密码', {
+      inputType: 'password',
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      inputValidator: v => (v === pwd1) || '两次输入不一致',
+    });
+
+    // 一致则调用现有编辑接口（一定要带 id）
+    await userAPI.edit({
+      id: loginAdmin.value.id,
+      password: pwd1
+    });
+
+    ElMessage.success('密码已更新');
+    logout(); // 改密后强制重新登录
+  } catch (_) {
+    // 用户点“取消”或校验未通过会进入这里，不做处理即可
+  }
+}
+
+
+
 </script>
 
 
@@ -278,7 +318,9 @@ const isCollapse = ref(false);
                 alt="avatar"
             />
             <div v-else class="avatar placeholder">
-              <el-icon><Plus/></el-icon>
+              <el-icon>
+                <Plus/>
+              </el-icon>
               <span>上传头像</span>
             </div>
           </el-upload>
@@ -299,6 +341,7 @@ const isCollapse = ref(false);
 .flex-grow {
   flex-grow: 1;
 }
+
 .common-layout,
 .el-menu-demo {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
@@ -311,9 +354,11 @@ const isCollapse = ref(false);
   overflow: hidden;
   transition: .2s;
 }
+
 .avatar-uploader .el-upload:hover {
   border-color: var(--el-color-primary);
 }
+
 .avatar {
   width: 100px;
   height: 100px;
@@ -321,6 +366,7 @@ const isCollapse = ref(false);
   border-radius: 50%;
   object-fit: cover;
 }
+
 .avatar.placeholder {
   width: 100px;
   height: 100px;
@@ -331,6 +377,7 @@ const isCollapse = ref(false);
   gap: 6px;
   color: #909399;
 }
+
 .hint {
   font-size: 12px;
   color: #909399;
