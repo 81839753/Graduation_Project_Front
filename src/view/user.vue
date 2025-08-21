@@ -87,7 +87,8 @@
               :show-file-list="false"
               :on-success="handleUploadSuccess"
           >
-            <img :src="obj.photo || uploadPng" class="avatar" />
+            <img  v-if="obj.photo" :src="obj.photo"  style="width:100px" />
+            <img  v-else src='@/assets/upload.jpg'  style="width:100px"/>
           </el-upload>
         </el-form-item>
         <!-- 密码输入框 -->
@@ -126,7 +127,8 @@
 import { ref, onMounted } from 'vue'
 import api from '../api/user_api.js'  // 引入后端接口
 import { ElMessageBox, ElMessage } from 'element-plus'  // 引入 Element UI 的提示框
-import uploadPng from '../assets/upload.png'
+
+
 
 // 定义用户数据的类型
 interface User {
@@ -243,6 +245,7 @@ const handleUploadSuccess = (response,file) => {
   console.log(response);
   obj.value.photo = response.data
 }
+
 </script>
 
 <style scoped>
