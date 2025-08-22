@@ -37,12 +37,13 @@
 
     <!-- 用户表格 -->
     <el-card class="card">
-    <el-table :data="tableData.data" border style="width: 100%">
+    <el-table :data="tableData.data"   border style="width: 100%">
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="username" label="用户名" />
+<!--      头像这一块-->
       <el-table-column prop="photo" label="头像">
         <template #default="scope">
-          <img :src="scope.row.photo" style="width: 50px; height: 50px;" />
+          <img :src="scope.row.photo || defaultAvatar" style="width:50px;height:50px;" />
         </template>
       </el-table-column>
       <el-table-column prop="email" label="邮箱" />
@@ -92,10 +93,10 @@
           </el-upload>
         </el-form-item>
         <!-- 密码输入框 -->
-        <el-form-item label="密码">
-          <el-input type="password" v-model="obj.password" />
-        </el-form-item>
-        <!-- 邮箱输入框 -->
+<!--        <el-form-item label="密码">-->
+<!--          <el-input type="password" v-model="obj.password" />-->
+<!--        </el-form-item>-->
+         邮箱输入框
         <el-form-item label="邮箱">
           <el-input v-model="obj.email" />
         </el-form-item>
@@ -128,6 +129,7 @@
 import { ref, onMounted } from 'vue'
 import api from '../api/user_api.js'  // 引入后端接口
 import { ElMessageBox, ElMessage } from 'element-plus'  // 引入 Element UI 的提示框
+import defaultAvatar from '../assets/upload.jpg'
 
 
 
@@ -135,7 +137,7 @@ import { ElMessageBox, ElMessage } from 'element-plus'  // 引入 Element UI 的
 interface User {
   id?: number
   username: string
-  password?: string
+  // password?: string
   email: string
   phone?: string
   user_type?: string
@@ -160,6 +162,7 @@ const dialogVisible = ref(false)   // 控制弹窗的显示与隐藏
 // 获取用户列表数据
 const getPageData = async () => {
   const res = await api.page(searchObj.value)  // 调用后端接口获取数据
+  console.log(res)
   tableData.value = { data: res.data, total: res.count }  // 更新表格数据
 }
 
