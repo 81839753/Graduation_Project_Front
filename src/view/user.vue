@@ -46,8 +46,17 @@
           <img :src="scope.row.photo || defaultAvatar" style="width:50px;height:50px;" />
         </template>
       </el-table-column>
-      <el-table-column prop="email" label="邮箱" />
-      <el-table-column prop="phone" label="电话" />
+      <el-table-column label="电话">
+        <template #default="{ row }">
+          {{ row.phone ? row.phone.replace(/^(\d{3})\d+(\d{4})$/, '$1****$2') : '' }}
+        </template>
+      </el-table-column>
+
+      <el-table-column label="邮箱">
+        <template #default="{ row }">
+          {{ row.email ? row.email.replace(/^(.{3}).*(@.*)$/, '$1****$2') : '' }}
+        </template>
+      </el-table-column>
       <el-table-column prop="user_type" label="用户类型" />
       <el-table-column prop="create_time" label="创建时间" />
       <el-table-column label="操作" width="200">
