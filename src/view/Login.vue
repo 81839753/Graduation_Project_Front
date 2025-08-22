@@ -85,7 +85,7 @@ const loadCaptcha = async () => {
 <style scoped>
 .login-bg {
   height: 100vh;
-  background-image: url('../assets/back.jpg');
+  background-image: url('../assets/welcome.jpg');
   background-repeat: no-repeat;
   background-position: center;
   background-attachment: fixed;

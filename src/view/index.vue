@@ -3,7 +3,7 @@ import {reactive, ref} from 'vue';
 import router from '@/router';
 import loginApi from '../api/login_api.js';
 import userAPI from '../api/user_api.js';
-import { ElMessage, ElMessageBox } from "element-plus";
+import {ElMessage, ElMessageBox} from "element-plus";
 // import { adminStore, tokenStore } from '../store/store.js';
 
 
@@ -73,7 +73,7 @@ const editRules = {
 function handleSelect(key) {
   if (key === 'logout') return logout();
   if (key === '1-1') return openEditDialog();
-  if (key === '1-2') return quickResetPwd(); // 极简改密
+  if (key === '1-2') return quickResetPwd();
 }
 
 async function openEditDialog() {
@@ -107,7 +107,7 @@ async function submitEdit() {
 
 //---------
 const token = localStorage.getItem('token') || '';
-const authHeaders = { Authorization: 'Bearer ' + token };
+const authHeaders = {Authorization: 'Bearer ' + token};
 
 
 function beforeAvatarUpload(file) {
@@ -170,7 +170,7 @@ const isCollapse = ref(false);
 async function quickResetPwd() {
   try {
     // 第一次输入：新密码
-    const { value: pwd1 } = await ElMessageBox.prompt('请输入新密码', '重置密码', {
+    const {value: pwd1} = await ElMessageBox.prompt('请输入新密码', '重置密码', {
       inputType: 'password',
       confirmButtonText: '下一步',
       cancelButtonText: '取消',
@@ -178,7 +178,7 @@ async function quickResetPwd() {
     });
 
     // 第二次输入：确认新密码（必须与第一次一致）
-    const { value: pwd2 } = await ElMessageBox.prompt('请再次输入新密码确认', '确认新密码', {
+    const {value: pwd2} = await ElMessageBox.prompt('请再次输入新密码确认', '确认新密码', {
       inputType: 'password',
       confirmButtonText: '确定',
       cancelButtonText: '取消',
@@ -197,7 +197,6 @@ async function quickResetPwd() {
     // 用户点“取消”或校验未通过会进入这里，不做处理即可
   }
 }
-
 
 
 </script>
