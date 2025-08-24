@@ -5,6 +5,9 @@
       <el-form-item label="标题">
         <el-input v-model="searchObj.title" placeholder="请输入标题" />
       </el-form-item>
+      <el-form-item label="内容">
+        <el-input v-model="searchObj.content" placeholder="请输入内容" />
+      </el-form-item>
       <el-form-item label="类型">
         <el-select v-model="searchObj.type" placeholder="请选择类型" clearable style="width: 200px;">
           <el-option label="系统通知" value="system" />
@@ -35,7 +38,7 @@
         <el-table-column prop="created_at" label="创建时间" width="180" />
         <el-table-column label="操作" width="200">
           <template #default="scope">
-            <el-button size="mini" type="primary" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button size="small" type="primary" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button size="small" type="danger" @click="handleDelete(scope.row.id, scope.row.title)">
               删除
             </el-button>
@@ -44,14 +47,15 @@
       </el-table>
     </el-card>
 
-    <!-- 分页 -->
+    <!-- 修改分页组件 -->
     <el-pagination
         :current-page="searchObj.current"
+        :page-sizes="[5, 10, 20, 50]"
         :page-size="searchObj.limit"
         :total="tableData.total"
-        layout="total, prev, pager, next, jumper"
+        layout="total, sizes, prev, pager, next, jumper"
         @current-change="onPageChange"
-        style="margin-top: 20px; text-align: right;"
+        @size-change="handleSizeChange"        style="margin-top: 20px; text-align: right;"
     />
 
     <!-- 编辑 / 新增弹窗 -->
@@ -105,6 +109,7 @@ interface Notification {
 // 查询条件
 const searchObj = ref({
   title: '',
+  content: '',
   type: '',
   current: 1,
   limit: 5
@@ -130,7 +135,7 @@ const handleQuery = async () => {
 
 // 重置
 const handleReset = async () => {
-  searchObj.value = { title: '', type: '', current: 1, limit: 5 }
+  searchObj.value = { title: '',content: '', type: '', current: 1, limit: 5 }
   await getPageData()
 }
 
@@ -139,6 +144,15 @@ const onPageChange = async (page: number) => {
   searchObj.value.current = page
   await getPageData()
 }
+
+
+// 添加分页大小改变的处理方法（通过分页组件）
+const handleSizeChange = async (size: number) => {
+  searchObj.value.limit = size
+  searchObj.value.current = 1 // 重置到第一页
+  await getPageData()
+}
+
 
 // 新增
 const handleAdd = () => {
