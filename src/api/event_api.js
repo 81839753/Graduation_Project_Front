@@ -40,5 +40,12 @@ export const api = {
             method: 'GET',              // HTTP 请求方式：获取数据用 GET
             params: obj                 // GET 请求参数（页码、每页数量、查询条件等）
         });
+    },
+
+    eventsAndParticipants:() => {
+        return http({
+            url: '/api/event/eventsAndParticipants',
+            method: 'GET'
+        })
     }
 };

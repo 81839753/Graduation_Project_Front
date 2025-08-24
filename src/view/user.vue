@@ -73,14 +73,15 @@
     </el-card>
 
     <!-- 分页 -->
-    <el-pagination
-        :current-page="searchObj.current"
-        :page-size="searchObj.limit"
-        :total="tableData.total"
-        layout="total, prev, pager, next, jumper"
-        @current-change="onPageChange"
-        style="margin-top: 20px; text-align: right;"
-    />
+        <el-pagination
+            :current-page="searchObj.current"
+            :page-sizes="[5, 10, 20, 50]"
+            :page-size="searchObj.limit"
+            :total="tableData.total"
+            layout="total, sizes, prev, pager, next, jumper"
+            @current-change="onPageChange"
+            @size-change="handleSizeChange"  style="margin-top: 20px; text-align: right;"
+        />
 
     <!-- 编辑 / 新增弹窗 -->
     <el-dialog v-model="dialogVisible" title="用户信息" width="500px">
@@ -193,7 +194,13 @@ const handleReset = async () => {
 // 分页
 const onPageChange = async (page: number) => {
   searchObj.value.current = page
-  await getPageData()  // 分页时重新获取数据
+  await getPageData()
+}
+// 添加分页大小改变的处理方法
+const handleSizeChange = async (size: number) => {
+  searchObj.value.limit = size;
+  searchObj.value.current = 1; // 重置到第一页
+  await getPageData();
 }
 
 // 新增用户

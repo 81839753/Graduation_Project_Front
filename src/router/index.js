@@ -8,6 +8,7 @@ import comment from '../view/comment.vue'   //导入评论页
 import approval from '../view/approval.vue' //导入审批页
 import notification from '../view/notification.vue' //导入通知页
 import notificationread from '../view/notificationread.vue' //导入通知阅读情况页
+import participant from '../view/participant.vue'   //导入参与情况页面
 
 const routes = [
     {
@@ -25,7 +26,8 @@ const routes = [
             { path: 'comment', component: comment },    // 活动评论
             { path: 'approval', component: approval},    // 活动审批
             { path: 'notification', component: notification},// 活动通知
-            { path: 'notificationread', component: notificationread}
+            { path: 'notificationread', component: notificationread},
+            { path: 'participant', component: participant}
         ]
     }
 ]

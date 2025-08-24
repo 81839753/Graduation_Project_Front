@@ -74,10 +74,12 @@
     <!-- 分页 -->
     <el-pagination
         :current-page="searchObj.current"
+        :page-sizes="[5, 10, 20, 50]"
         :page-size="searchObj.limit"
         :total="tableData.total"
-        layout="total, prev, pager, next, jumper"
+        layout="total, sizes, prev, pager, next, jumper"
         @current-change="onPageChange"
+        @size-change="handleSizeChange"
         style="margin-top: 20px; text-align: right;"
     />
 
@@ -182,18 +184,31 @@ const handleQuery = async () => {
 }
 // 重置
 const handleReset = async () => {
-  searchObj.value = { title: '', status: '', organizer_id: '', location: '', current: 1, limit: 5 }
+  searchObj.value = {
+    title: '',
+    status: '',
+    organizer_id: '',
+    location: '',
+    current: 1,
+    limit: searchObj.value.limit // 保持当前的分页大小
+  }
   await getPageData()
 }
 
 // 分页
 const onPageChange = async (page: number) => { searchObj.value.current = page; await getPageData() }
+// 处理分页大小变化
+const handleSizeChange = async (size: number) => {
+  searchObj.value.limit = size;
+  searchObj.value.current = 1; // 重置到第一页
+  await getPageData();
+}
+
 
 // 编辑 / 新增
 const handleAdd = () => { obj.value = {} as Event; dialogVisible.value = true }
 const handleEdit = (row: Event) => { obj.value = { ...row }; dialogVisible.value = true }
 
-// 保存
 // 保存
 const handleSave = async () => {
   try {
