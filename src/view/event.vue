@@ -30,8 +30,9 @@
       新增活动
     </el-button>
 
+
     <!-- 表格 -->
-    <el-table :data="tableData.data" border style="width: 100%">
+    <el-table :data="tableData.data" border style="width: 100%" ref="tableRef">
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="title" label="活动标题" />
       <el-table-column prop="organizer_id" label="发布者ID" width="100" />
@@ -42,35 +43,33 @@
       <el-table-column prop="status" label="状态" />
       <el-table-column prop="created_at" label="创建时间" />
       <el-table-column label="操作" width="200">
-
-
         <template #default="scope">
           <el-button size="small" type="primary" @click="handleEdit(scope.row)">编辑</el-button>
-          <el-button size="small" type="danger" @click="handleDelete(scope.row.id, scope.row.title)">
-            删除
+          <el-button size="small" type="danger" @click="handleDelete(scope.row.id, scope.row.title)">删除</el-button>
+          <el-button size="small" type="primary" @click="toggleComments(scope.row.id)">
+            {{ getCommentButtonText(scope.row.id) }}
           </el-button>
-          <!-- 评论按钮 -->
-<!--          <el-button size="small" type="primary" @click="toggleComments(scope.row.id)">评论</el-button>-->
-
-          <!-- 评论下拉框 -->
-          <el-select
-              v-if="scope.row.showComments"
-              v-model="scope.row.selectedComment"
-              placeholder="请选择评论"
-              style="width: 200px;"
-          >
-            <el-option
-                v-for="comment in scope.row.comments"
-                :key="comment.id"
-                :label="comment.comment_text"
-                :value="comment.id"
-            />
-          </el-select>
-
-
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 评论展示区域 -->
+    <div v-if="showCommentSection && currentCommentEventId"
+         style="margin-top: 10px; border: 1px solid #ebeef5; border-radius: 4px; padding: 15px; background-color: #fafafa;">
+      <h3>活动评论</h3>
+      <div v-if="currentComments && currentComments.length > 0">
+        <div
+            v-for="(comment, index) in currentComments"
+            :key="index"          style="padding: 10px 0; border-bottom: 1px solid #eee;"
+        >
+          <strong>{{ comment.username }}:</strong>
+          <span style="margin-left: 10px;">{{ comment.comment_text }}</span>
+        </div>
+      </div>
+      <div v-else style="color: #909399; font-style: italic; text-align: center; padding: 20px;">
+        暂无评论
+      </div>
+    </div>
 
     <!-- 分页 -->
     <el-pagination
@@ -128,7 +127,6 @@
 import { ref, onMounted } from 'vue'
 import {api} from '../api/event_api.js'
 import { ElMessageBox, ElMessage } from 'element-plus'
-// import event_api from '../api/event_api.js'
 import commentApi from '../api/comment_api.js'
 
 // 数据
@@ -144,9 +142,9 @@ interface Event {
   status?: string
   created_at?: string
   updated_at?: string
-  // comments?: { id: number, comment_text: string }[] // 添加评论列表
-  // showComments?: boolean // 控制是否显示评论下拉框
-  // selectedComment?: number // 当前选中的评论
+  // 添加评论相关字段
+  comments?: { comment_text: string, username: string }[]
+  showComments?: boolean
 }
 
 
@@ -163,6 +161,10 @@ const tableData = ref({ data: [] as Event[], total: 0 })
 const obj = ref<Event>({} as Event)
 const dialogVisible = ref(false)
 
+// 新增评论相关变量
+const showCommentSection = ref(false)
+const currentCommentEventId = ref<number | null>(null)
+const currentComments = ref<{ comment_text: string, username: string }[]>([])
 
 // 获取活动和评论数据
 const getPageData = async () => {
@@ -192,12 +194,19 @@ const handleAdd = () => { obj.value = {} as Event; dialogVisible.value = true }
 const handleEdit = (row: Event) => { obj.value = { ...row }; dialogVisible.value = true }
 
 // 保存
+// 保存
 const handleSave = async () => {
-  if (obj.value.id) await api.edit(obj.value)
-  else await api.add(obj.value)
-  dialogVisible.value = false
-  await getPageData()
+  try {
+    if (obj.value.id) await api.edit(obj.value)
+    else await api.add(obj.value)
+    ElMessage.success('保存成功')
+    dialogVisible.value = false
+    await getPageData()
+  } catch (error) {
+    ElMessage.error('保存失败')
+  }
 }
+
 
 // 删除
 const handleDelete = async (id: number, title: string) => {
@@ -220,39 +229,46 @@ const handleDelete = async (id: number, title: string) => {
 }
 
 
+// 获取活动评论
+// 获取评论按钮文字
+const getCommentButtonText = (eventId: number) => {
+  return currentCommentEventId.value === eventId && showCommentSection.value ? '评论' : '评论'
+}
+
+// 获取活动评论
+const toggleComments = async (eventId: number) => {
+  console.log('Toggling comments for event ID:', eventId)
+
+  // 如果点击的是同一个活动且已显示，则隐藏
+  if (currentCommentEventId.value === eventId && showCommentSection.value) {
+    showCommentSection.value = false
+    currentCommentEventId.value = null
+    currentComments.value = []
+    return
+  }
+
+  // 加载评论数据
+  try {
+    const res = await commentApi.getUserNameAndCommentTextsByEventId(eventId)
+    console.log('API Response:', res)
+
+    currentComments.value = res || []
+    currentCommentEventId.value = eventId
+    showCommentSection.value = true
+  } catch (error) {
+    ElMessage.error('获取评论失败')
+    console.error('Error:', error)
+    showCommentSection.value = false
+    currentCommentEventId.value = null
+    currentComments.value = []
+  }
+}
 
 
-// 获取某个活动的评论数据
-// TS 项目建议标注类型
-// const fetchComments = async (eventId: number) => {
-//   try {
-//     const res = await api.getEventComments(eventId);
-//     const list = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
-//
-//     console.log('Fetched comments list:', list);
-//
-//     const event = tableData.value.data.find(item => item.id === eventId);
-//     if (event) {
-//       event.comments = list;
-//       event.showComments = true; // 拉完就展开
-//     }
-//   } catch (error) {
-//     console.error('获取评论失败', error);
-//   }
-// };
-//
-//
-// const toggleComments = async (eventId: number) => {
-//   const event = tableData.value.data.find(item => item.id === eventId);
-//   if (!event) return;
-//
-//   // 首次展开且无数据 -> 拉取
-//   if (!event.showComments && (!event.comments || event.comments.length === 0)) {
-//     await fetchComments(eventId);
-//     return; // fetchComments 里已经把 showComments = true
-//   }
-//
-//   // 其余情况仅切换显隐
-//   event.showComments = !event.showComments;
-// };
+
+
+
 </script>
+
+<style scoped>
+</style>

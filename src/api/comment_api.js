@@ -2,14 +2,13 @@ import http from '../util/request.js';
 
 export default {
 
-    // getByEvent: (eventId) => {
-    //     return http({
-    //         url: `/comment/event/${eventId}`,
-    //         method: 'GET',
-    //         headers: { 'Cache-Control': 'no-cache' },
-    //         params: { _t: Date.now() }
-    //     });
-    // },
+    getUserNameAndCommentTextsByEventId: (eventId) => {
+        return http({
+            url: 'http://localhost:80/comment/getUserNameAndCommentTextsByEventId?eventId=' + eventId,
+            method: 'GET',
+            headers: { 'Cache-Control': 'no-cache' }
+        });
+    },
 
     add: (obj) => {
         return http({
