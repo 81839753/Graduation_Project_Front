@@ -169,13 +169,42 @@ const isCollapse = ref(false);
 
 async function quickResetPwd() {
   try {
+    console.log('开始重置密码流程')
+    // 检查用户是否有邮箱
+    if (!loginAdmin.value?.email) {
+      ElMessage.error('您尚未设置邮箱，请先完善个人信息');
+      return;
+    }
+
+    await sendVerificationCode();
+    console.log('验证码发送完成')
+
+    // 输入验证码
+    const { value: code } = await ElMessageBox.prompt(
+        `验证码已发送至您的邮箱：${loginAdmin.value.email}，请输入验证码`,
+        '邮箱验证', {
+          confirmButtonText: '验证',
+          cancelButtonText: '取消',
+          inputPlaceholder: '请输入6位验证码',
+          inputValidator: v => (v && v.length === 6) || '请输入6位验证码',
+        }
+    );
+
+    console.log('用户输入的验证码:',code);
+    // 验证验证码
+    console.log('开始验证验证码');
+    await verifyCode(code);
+    console.log('验证码验证完成,准备输入新密码');
+
     // 第一次输入：新密码
+    console.log('开始输入新密码');
     const {value: pwd1} = await ElMessageBox.prompt('请输入新密码', '重置密码', {
       inputType: 'password',
       confirmButtonText: '下一步',
       cancelButtonText: '取消',
       inputValidator: v => (v && v.length >= 6) || '至少 6 位',
     });
+    console.log('第一次密码输入完成:',pwd1);
 
     // 第二次输入：确认新密码（必须与第一次一致）
     const {value: pwd2} = await ElMessageBox.prompt('请再次输入新密码确认', '确认新密码', {
@@ -184,6 +213,7 @@ async function quickResetPwd() {
       cancelButtonText: '取消',
       inputValidator: v => (v === pwd1) || '两次输入不一致',
     });
+    console.log('第二次密码输入完成:',pwd2);
 
     // 一致则调用现有编辑接口（一定要带 id）
     await userAPI.edit({
@@ -193,10 +223,57 @@ async function quickResetPwd() {
 
     ElMessage.success('密码已更新');
     logout(); // 改密后强制重新登录
-  } catch (_) {
-    // 用户点“取消”或校验未通过会进入这里，不做处理即可
+  } catch (error) {
+    console.error('重置密码过程中发生错误',error);
+    if (error.message && error.message !== 'cancel') {
+      ElMessage.error(error.message);
+    }
   }
 }
+
+// 发送验证码函数
+async function sendVerificationCode() {
+  try {
+    // 假设有一个发送验证码的API
+    // 这里需要替换为实际的API调用
+    await userAPI.sendVerificationCode({ email: loginAdmin.value.email });
+    ElMessage.success('验证码已发送，请查收邮件');
+  } catch (error) {
+    throw new Error('验证码发送失败，请稍后重试');
+  }
+}
+
+
+
+// 验证验证码函数
+async function verifyCode(code) {
+  try {
+    console.log('准备发送验证码请求，验证码：', code);
+    const response = await userAPI.verifyCode(code);
+    console.log('验证码验证响应:', response);
+
+    // 检查业务状态码，而不是整个响应对象
+    // response 是业务数据（null），我们需要检查的是 HTTP 响应中的 code 字段
+    if (response === null || response === undefined) {
+      // 如果业务数据是 null 或 undefined，说明 HTTP 请求成功但业务数据为空
+      // 这在验证码验证成功的场景下是正常的（因为 Result.success() 的 data 字段就是 null）
+      console.log('验证码验证成功');
+      return { code: 200, data: null }; // 构造一个符合预期的响应
+    } else if (response.code === 200) {
+      console.log('验证码验证成功');
+      return response;
+    } else {
+      const errorMsg = response?.msg || '验证码错误';
+      console.log('验证码验证失败:', errorMsg);
+      throw new Error(errorMsg);
+    }
+  } catch (error) {
+    console.error('验证码验证过程中发生网络错误:', error);
+    throw new Error(error.message || '验证码验证失败');
+  }
+}
+
+
 
 
 </script>

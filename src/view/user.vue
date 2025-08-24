@@ -101,10 +101,10 @@
             <img  v-else src='@/assets/upload.jpg'  style="width:100px"/>
           </el-upload>
         </el-form-item>
-        <!-- 密码输入框 -->
-<!--        <el-form-item label="密码">-->
-<!--          <el-input type="password" v-model="obj.password" />-->
-<!--        </el-form-item>-->
+         密码输入框
+        <el-form-item label="密码">
+          <el-input type="password" v-model="obj.password" />
+        </el-form-item>
          邮箱输入框
         <el-form-item label="邮箱">
           <el-input v-model="obj.email" />
@@ -146,7 +146,7 @@ import defaultAvatar from '../assets/upload.jpg'
 interface User {
   id?: number
   username: string
-  // password?: string
+  password?: string
   email: string
   phone?: string
   user_type?: string

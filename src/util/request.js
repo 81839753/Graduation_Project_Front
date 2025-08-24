@@ -13,50 +13,50 @@ export default function (options) {
 
     // 调用 axios 发起请求，返回 Promise 对象
     return axios(options)
-        // 第一次 then：处理 HTTP 层面的状态码
-        .then(({status, data, statusText}) => {
-            // status: HTTP 状态码，例如 200 表示成功
-            // data: 后端返回的响应数据
-            // statusText: HTTP 状态描述，例如 "OK"
-            if (status == 200) {
-                console.log(data); // 打印后端返回数据
-                return data;       // 传递给下一个 then
-            } else {
-                ElMessage.error('访问服务器出现异常')
+        .then(({status, data}) => {
+            // 处理 HTTP 状态码
+            if (status !== 200) {
+                ElMessage.error('访问服务器出现异常');
+                return Promise.reject(new Error('HTTP状态错误: ' + status));
             }
-        })
-        // 第二次 then：处理业务层面的状态码（后端返回的 code）
-        .then(({code, data, msg}) => {
+
+            // 处理业务状态码
+            const {code, msg, data: businessData} = data;
+
             switch (code) {
                 case 200:
                     // 成功：如果有消息则弹出成功提示
-                    if (msg)
+                    if (msg) {
                         ElMessage({
                             message: msg,
                             type: 'success',
                         })
-                    return data; // 返回业务数据
+                    }
+                    return businessData; // 返回业务数据
+
                 case 401:
                     // 未认证：提示并跳转到登录页面
-                    if (msg)
-                        msg = '认证失败,稍后跳转到登录页面'
                     ElMessage({
-                        message: msg,
+                        message: msg || '认证失败,稍后跳转到登录页面',
                         type: 'warning',
                     })
                     setTimeout(function(){
                         sessionStorage.removeItem('token');
                         router.push("/login");
                     }, 1800);
-                    break;
+                    return Promise.reject(new Error('认证失败'));
+
                 default:
-                    // 其他情况：如果有消息则直接提示
-                    if (msg)
-                        ElMessage(msg)
+                    // 其他错误情况
+                    if (msg) {
+                        ElMessage(msg);
+                    }
+                    return Promise.reject(new Error(msg || '未知错误'));
             }
         })
-        // catch：处理网络错误或系统异常
-        .catch(e => {
-            ElMessage.error('系统出现异常,请联系管理员')
+        .catch(error => {
+            console.error('请求异常:', error);
+            ElMessage.error('系统出现异常,请联系管理员');
+            return Promise.reject(error); // 继续传递错误
         });
 }

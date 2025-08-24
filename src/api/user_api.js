@@ -41,6 +41,40 @@ export default {
             method: 'GET',               // HTTP 请求方式：获取数据用 GET
             params: obj                  // GET 请求参数（例如页码、每页数量、查询条件等）
         });
+    },
 
+    // 发送验证码
+    sendVerificationCode: (obj) => {
+        return http({
+            url: '/api/user/sendCode',
+            method: 'POST',
+            data: obj,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+    },
+
+
+// 验证验证码
+    verifyCode: (code) => {
+        console.log('API调用 verifyCode，参数:', code);
+        return http({
+            url: '/api/user/verifyCode',
+            method: 'POST',
+            params: { code: code },
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            }
+        }).then(response => {
+            console.log('API响应:', response);
+            return response;
+        }).catch(error => {
+            console.error('API调用错误:', error);
+            throw error;
+        });
     }
+
+
+
 }
