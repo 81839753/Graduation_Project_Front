@@ -318,7 +318,10 @@ async function verifyCode(code) {
         </el-menu>
       </el-header>
       <el-container>
-        <el-aside :width="1">
+        <el-aside
+            width="200px"
+            style="height: calc(100vh - 60px); position: fixed; top: 60px; left: 0; bottom: 0; overflow-y: auto; z-index: 1000; background-color: #0c1d40;">
+
           <div
               style="height: 60px;line-height: 60px; text-align: right; color: #FFF; font-size: 20px; margin-right: 24px;">
             <el-icon @click="isCollapse=!isCollapse">
@@ -351,7 +354,7 @@ async function verifyCode(code) {
 
           </el-menu>
         </el-aside>
-        <el-main>
+        <el-main style="margin-left: 200px; margin-top: 0; padding-top: 60px;">
           <router-view></router-view>
         </el-main>
       </el-container>
@@ -412,8 +415,31 @@ async function verifyCode(code) {
   </div>
 </template>
 
-
 <style>
+/* 侧边栏样式 - 固定位置，占满全高但不覆盖头部 */
+.sidebar {
+  height: calc(100vh - 60px) !important;
+  position: fixed !important;
+  top: 60px !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 200px !important;
+  overflow-y: auto !important;
+  z-index: 1000 !important;
+  background-color: #0c1d40 !important;
+}
+
+.el-menu--collapse + .el-main {
+  margin-left: 64px !important;
+}
+
+/* 菜单样式 */
+.el-menu-vertical-demo {
+  border-right: none !important;
+  min-height: 100% !important;
+}
+
+/* 其他原有样式保持不变 */
 .flex-grow {
   flex-grow: 1;
 }
@@ -459,6 +485,4 @@ async function verifyCode(code) {
   color: #909399;
   margin-left: 12px;
 }
-
-
 </style>
