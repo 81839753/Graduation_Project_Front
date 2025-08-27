@@ -5,8 +5,8 @@
       <el-form-item label="活动标题">
         <el-input v-model="searchObj.title" placeholder="请输入活动标题" />
       </el-form-item>
-      <el-form-item label="发布者ID">
-        <el-input v-model="searchObj.organizer_id" placeholder="请输入发布者ID" />
+      <el-form-item label="发布者姓名">
+        <el-input v-model="searchObj.organizer.username" placeholder="请输入发布者姓名" />
       </el-form-item>
       <el-form-item label="活动地址">
         <el-input v-model="searchObj.location" placeholder="请输入活动地址" />
@@ -35,7 +35,12 @@
     <el-table :data="tableData.data" border style="width: 100%" ref="tableRef">
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="title" label="活动标题" />
-      <el-table-column prop="organizer_id" label="发布者ID" width="100" />
+      <!-- 将 organizer_id 列修改为显示 organizer.username -->
+      <el-table-column label="发布者" width="120">
+        <template #default="scope">
+          {{ scope.row.organizer?.username || '-' }}
+        </template>
+      </el-table-column>
       <el-table-column prop="location" label="地点" />
       <el-table-column prop="start_time" label="开始时间" />
       <el-table-column prop="end_time" label="结束时间" />
@@ -144,16 +149,44 @@ interface Event {
   status?: string
   created_at?: string
   updated_at?: string
+  // 添加organizer对象
+  organizer?: {
+    id: number
+    username: string
+    photo: string | null
+    password: string | null
+    user_type: string | null
+    email: string | null
+    phone: string | null
+    create_time: string | null
+    update_time: string | null
+  }
   // 添加评论相关字段
   comments?: { comment_text: string, username: string }[]
   showComments?: boolean
+}
+
+// 为搜索参数定义一个新的接口
+interface SearchParams {
+  title: string
+  status: string
+  organizer_id: string
+  organizer: {
+    username: string
+  }
+  location: string
+  current: number
+  limit: number
 }
 
 
 const searchObj = ref({
   title: '',
   status: '',
-  organizer_id: '',  // 添加 organizer_id 字段
+  organizer_id: '',
+  organizer: {
+    username: ''
+  },
   location: '',
   current: 1,
   limit: 5
@@ -188,12 +221,16 @@ const handleReset = async () => {
     title: '',
     status: '',
     organizer_id: '',
+    organizer: {
+      username: ''
+    },
     location: '',
     current: 1,
     limit: searchObj.value.limit // 保持当前的分页大小
   }
   await getPageData()
 }
+
 
 // 分页
 const onPageChange = async (page: number) => { searchObj.value.current = page; await getPageData() }

@@ -21,6 +21,15 @@ export default {
         );
     },
 
+    findByEventId: (id) => {
+        return http(
+            {
+                url:'/api/notification/findByEventId/'+id,
+                method:'GET',
+            }
+        );
+    },
+
     edit: (obj) => {
         return http(
             {

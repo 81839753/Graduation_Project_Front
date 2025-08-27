@@ -34,13 +34,36 @@ export const api = {
     },
 
     // 分页查询活动列表
+    // page: (obj) => {
+    //     return http({
+    //         url: '/api/event/page',     // 后端分页查询接口
+    //         method: 'GET',              // HTTP 请求方式：获取数据用 GET
+    //         params: obj                 // GET 请求参数（页码、每页数量、查询条件等）
+    //     });
+    // },
+
+    // 分页查询活动列表
     page: (obj) => {
+        // 处理嵌套参数，将 organizer.username 转换为正确的格式
+        const params = { ...obj };
+
+        // 如果存在 organizer.username，则将其转换为 organizer.username 参数
+        if (obj.organizer && obj.organizer.username) {
+            params['organizer.username'] = obj.organizer.username;
+            // 删除原始的 organizer 对象，避免错误的序列化
+            delete params.organizer;
+        } else if (obj.organizer) {
+            // 如果 organizer 存在但 username 为空，则删除整个 organizer
+            delete params.organizer;
+        }
+
         return http({
             url: '/api/event/page',     // 后端分页查询接口
             method: 'GET',              // HTTP 请求方式：获取数据用 GET
-            params: obj                 // GET 请求参数（页码、每页数量、查询条件等）
+            params: params              // 处理后的参数
         });
     },
+
 
     eventsAndParticipants:() => {
         return http({
