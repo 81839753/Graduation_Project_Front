@@ -33,9 +33,7 @@
 
     <!-- 表格 -->
     <el-table :data="tableData.data" border style="width: 100%" ref="tableRef">
-      <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="title" label="活动标题" />
-      <!-- 将 organizer_id 列修改为显示 organizer.username -->
       <el-table-column label="发布者" width="120">
         <template #default="scope">
           {{ scope.row.organizer?.username || '-' }}
@@ -47,15 +45,24 @@
       <el-table-column prop="max_participants" label="最大人数" width="100" />
       <el-table-column prop="status" label="状态" />
       <el-table-column prop="created_at" label="创建时间" />
-      <el-table-column label="操作" width="200">
+
+
+      <el-table-column label="操作" width="250">
         <template #default="scope">
-          <el-button size="small" type="primary" @click="handleEdit(scope.row)">编辑</el-button>
-          <el-button size="small" type="danger" @click="handleDelete(scope.row.id, scope.row.title)">删除</el-button>
-          <el-button size="small" type="primary" @click="toggleComments(scope.row.id)">
-            {{ getCommentButtonText(scope.row.id) }}
-          </el-button>
+          <!-- 使用 flex 布局实现两列显示 -->
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <el-button size="small" type="primary" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button size="small" type="danger" @click="handleDelete(scope.row.id, scope.row.title)">删除</el-button>
+            <el-button size="small" type="primary" @click="toggleComments(scope.row.id)">
+              {{ getCommentButtonText(scope.row.id) }}
+            </el-button>
+            <el-button size="small" type="primary" @click="toggleNotifications(scope.row.id)">
+              {{ getNotificationButtonText(scope.row.id) }}
+            </el-button>
+          </div>
         </template>
       </el-table-column>
+
     </el-table>
 
     <!-- 评论展示区域 -->
@@ -73,6 +80,26 @@
       </div>
       <div v-else style="color: #909399; font-style: italic; text-align: center; padding: 20px;">
         暂无评论
+      </div>
+    </div>
+
+    <!-- 通知展示区域 -->
+    <div v-if="showNotificationSection && currentNotificationEventId"     style="margin-top: 10px; border: 1px solid #ebeef5; border-radius: 4px; padding: 15px; background-color: #f0f9ff;">
+      <h3>活动通知</h3>
+      <div v-if="currentNotifications && currentNotifications.length > 0">
+        <div
+            v-for="(notification, index) in currentNotifications"
+            :key="index"        style="padding: 10px 0; border-bottom: 1px solid #eee;"
+        >
+          <strong>{{ notification.title }}:</strong>
+          <span style="margin-left: 10px;">{{ notification.content }}</span>
+          <div style="font-size: 12px; color: #909399; margin-top: 5px;">
+            {{ formatDate(notification.created_at) }}
+          </div>
+        </div>
+      </div>
+      <div v-else style="color: #909399; font-style: italic; text-align: center; padding: 20px;">
+        暂无通知
       </div>
     </div>
 
@@ -161,6 +188,16 @@ interface Event {
     create_time: string | null
     update_time: string | null
   }
+  // 添加通知相关字段
+  notifications?: {
+    id: number | null
+    type: string | null
+    title: string
+    content: string
+    related_event_id: number | null
+    sender_id: number | null
+    created_at: string
+  }[]
   // 添加评论相关字段
   comments?: { comment_text: string, username: string }[]
   showComments?: boolean
@@ -317,6 +354,52 @@ const toggleComments = async (eventId: number) => {
 }
 
 
+//查看通知相关逻辑脚本
+const showNotificationSection = ref(false)
+const currentNotificationEventId = ref<number | null>(null)
+const currentNotifications = ref<{
+  id: number | null
+  type: string | null
+  title: string
+  content: string
+  related_event_id: number | null
+  sender_id: number | null
+  created_at: string
+}[]>([])
+
+// 获取通知按钮文字
+const getNotificationButtonText = (eventId: number) => {
+  return currentNotificationEventId.value === eventId && showNotificationSection.value ? '通知' : '通知'
+}
+
+// 切换通知显示
+const toggleNotifications = (eventId: number) => {
+  // 如果点击的是同一个活动且已显示，则隐藏
+  if (currentNotificationEventId.value === eventId && showNotificationSection.value) {
+    showNotificationSection.value = false
+    currentNotificationEventId.value = null
+    currentNotifications.value = []
+    return
+  }
+
+  // 从当前表格数据中找到对应活动的通知
+  const event = tableData.value.data.find(e => e.id === eventId)
+  if (event && event.notifications) {
+    currentNotifications.value = event.notifications
+    currentNotificationEventId.value = eventId
+    showNotificationSection.value = true
+  } else {
+    showNotificationSection.value = false
+    currentNotificationEventId.value = null
+    currentNotifications.value = []
+  }
+}
+
+// 格式化日期
+const formatDate = (dateString: string) => {
+  const date = new Date(dateString)
+  return date.toLocaleString('zh-CN')
+}
 
 
 

@@ -294,9 +294,9 @@ async function verifyCode(code) {
                  @select="handleSelect">
 
           <el-menu-item index="0">
-            <img style="height: 80%" src="@/assets/logo.png" alt="闪聚"/>
+            <img style="height: 80%" src="@/assets/logo.png" alt="秒聚"/>
             <span
-                style="padding-left: 50px; font-size: 24px; color:#393939;">闪聚-校园活动管理系统(flash_gathering)</span>
+                style="padding-left: 50px; font-size: 24px; color:#393939;">秒聚-校园活动管理系统</span>
           </el-menu-item>
           <div class="flex-grow"/>
           <el-sub-menu index="1">
