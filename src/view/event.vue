@@ -13,6 +13,7 @@
       </el-form-item>
       <el-form-item label="状态">
         <el-select v-model="searchObj.status" placeholder="请选择状态" clearable style="width: 200px;">
+          <el-option label="待审核" value="待审核" />
           <el-option label="已发布" value="已发布" />
           <el-option label="进行中" value="进行中" />
           <el-option label="已结束" value="已结束" />
@@ -141,6 +142,7 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="obj.status" placeholder="请选择状态">
+            <el-option label="待审核" value="待审核" />
             <el-option label="已发布" value="已发布" />
             <el-option label="进行中" value="进行中" />
             <el-option label="已结束" value="已结束" />
