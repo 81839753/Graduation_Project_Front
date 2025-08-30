@@ -1,7 +1,31 @@
 <script lang="ts" setup>
 import api from '../api/comment_api.js'
-import { onMounted, ref } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import loginApi from '../api/login_api.js' // 添加导入
+
+
+//-------------------------身份判断,根据身份显示评论按钮---------
+// 添加用户信息相关代码
+const userInfo = ref({
+  id: 0,
+  username: '',
+  roles: 0 // 1为管理员，其他为普通用户
+})
+
+// 获取当前用户信息
+const getUserInfo = async () => {
+  try {
+    const res = await loginApi.logininfo()
+    userInfo.value = res
+  } catch (error) {
+    console.error('获取用户信息失败:', error)
+  }
+}
+
+// 判断是否为管理员
+const isAdmin = computed(() => userInfo.value?.roles === 1)
+
 
 // ====================== 数据定义区域 ======================
 const tableData = ref<{ data: any[]; total: number }>({ data: [], total: 0 })
@@ -24,7 +48,10 @@ const getPageData = async () => {
   tableData.value = { data: res.data || [], total: res.count || 0 }
 }
 
-onMounted(getPageData)
+onMounted(async () => {
+  await getUserInfo()
+  await getPageData()
+})
 
 // ====================== 方法定义区域 ======================
 // 查询
@@ -102,7 +129,7 @@ const handleDelete = async (id: number) => {
     </el-form>
 
     <!-- 新增按钮 -->
-    <el-button type="primary" @click="handleAdd" style="margin-bottom: 10px;">新增评论</el-button>
+    <el-button v-if="isAdmin" type="primary" @click="handleAdd" style="margin-bottom: 10px;">新增评论</el-button>
 
     <!-- 表格 -->
     <el-table :data="tableData.data" border style="width: 100%">
@@ -111,7 +138,7 @@ const handleDelete = async (id: number) => {
       <el-table-column prop="user_id" label="用户ID" width="100" />
       <el-table-column prop="comment_text" label="评论内容" />
       <el-table-column prop="created_at" label="创建时间" width="180" />
-      <el-table-column label="操作" width="200" fixed="right">
+      <el-table-column  v-if="isAdmin" label="操作" width="200" fixed="right">
         <template #default="scope">
           <el-button size="small" type="primary" @click="handleEdit(scope.row)">编辑</el-button>
           <el-button size="small" type="danger" @click="handleDelete(scope.row.id)">删除</el-button>

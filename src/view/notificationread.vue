@@ -15,7 +15,7 @@
     </el-form>
 
     <!-- 新增按钮 -->
-    <el-button type="primary" @click="handleAdd" style="margin-bottom: 10px;">
+    <el-button v-if="isAdmin" type="primary" @click="handleAdd" style="margin-bottom: 10px;">
       新增已读记录
     </el-button>
 
@@ -25,7 +25,7 @@
       <el-table-column prop="notification_id" label="通知ID" width="120" />
       <el-table-column prop="user_id" label="用户ID" width="120" />
       <el-table-column prop="read_at" label="阅读时间" width="180" />
-      <el-table-column label="操作" width="200" fixed="right">
+      <el-table-column v-if="isAdmin" label="操作" width="200" fixed="right">
         <template #default="scope">
           <el-button size="small" type="primary" @click="handleEdit(scope.row)">编辑</el-button>
           <el-button size="small" type="danger" @click="handleDelete(scope.row.id)">删除</el-button>
@@ -72,9 +72,33 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import api from '../api/notificationread_api.js'
 import { ElMessageBox, ElMessage } from 'element-plus'
+import loginApi from '../api/login_api.js'
+
+//-------------------------身份判断,根据身份显示评论按钮---------
+// 添加用户信息相关代码
+const userInfo = ref({
+  id: 0,
+  username: '',
+  roles: 0 // 1为管理员，其他为普通用户
+})
+
+// 获取当前用户信息
+const getUserInfo = async () => {
+  try {
+    const res = await loginApi.logininfo()
+    userInfo.value = res
+  } catch (error) {
+    console.error('获取用户信息失败:', error)
+  }
+}
+
+// 判断是否为管理员
+const isAdmin = computed(() => userInfo.value?.roles === 1)
+
+
 
 interface NotificationRead {
   id?: number
@@ -102,7 +126,10 @@ const getPageData = async () => {
 }
 
 // 初始化
-onMounted(getPageData)
+onMounted(async () => {
+  await getUserInfo()
+  await getPageData()
+})
 
 // 查询
 const handleQuery = async () => {

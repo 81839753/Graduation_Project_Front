@@ -1,10 +1,10 @@
 <script setup>
-import {reactive, ref} from 'vue';
+import { reactive, ref, computed } from 'vue';
+import {ElMessage, ElMessageBox} from "element-plus";
 import router from '@/router';
 import loginApi from '../api/login_api.js';
 import userAPI from '../api/user_api.js';
-import {ElMessage, ElMessageBox} from "element-plus";
-// import { adminStore, tokenStore } from '../store/store.js';
+
 
 
 const activeIndex = ref('1')
@@ -17,52 +17,43 @@ const loginAdmin = ref({
 getLogin();
 
 // 菜单  用户管理， 分类管理， 商品管理
-const menuData = ref([
-  {
-    name: '用户管理', icon: 'User', children: [
-      {name: '用户列表', icon: 'UserFilled', path: "/user"}
-    ]
-  },
+// 原始菜单（不变更，不在运行时被修改）
+const allMenus = [
+  { name: '用户管理', icon: 'User', children: [ {name:'用户列表', icon:'UserFilled', path:'/user'} ] },
+  { name: '通知管理', icon: 'Bell', children: [ {name:'通知列表', icon:'Menu', path:'/notification'}, {name:'阅读记录', icon:'TrendCharts', path:'/notificationread'} ] },
+  { name: '活动管理', icon: 'Notebook', children: [ {name:'活动列表', icon:'Document', path:'/event'}, {name:'活动评论', icon:'ChatLineRound', path:'/comment'}, {name:'活动参与情况', icon:'Connection', path:'/participant'} ] },
+  { name: '审核管理', icon: 'EditPen', children: [ {name:'审核列表', icon:'Notification', path:'/approval'} ] },
+];
 
-  {
-    name: '通知管理', icon: 'Bell', children: [
-      {name: '通知列表', icon: 'Menu', path: "/notification"},
-      {name: '阅读记录', icon: 'TrendCharts', path: "/notificationread"},
-    ]
-  },
-  {
-    name: '活动管理', icon: 'Notebook', children: [
-      {name: '活动列表', icon: 'Document', path: "/event"},
-      {name: '活动评论', icon: 'ChatLineRound', path: "/comment"},
-      {name: '活动参与情况', icon: 'Connection', path: "/participant"},
-    ]
-  },
-  {
-    name: '审核管理', icon: 'EditPen', children: [
-      {name: '审核列表', icon: 'Notification', path: "/approval"},
-    ]
-  },
-]);
+
+// 基于角色动态“计算”需要展示的菜单（不改原数组）
+const menuData = computed(() => {
+  return (loginAdmin.value?.roles === 1)
+      ? allMenus
+      : allMenus.filter(m => !['用户管理', '审核管理'].includes(m.name));
+});
+
 
 async function getLogin() {
-  let token = localStorage.getItem('token')
+  let token = localStorage.getItem('token');
   if (!token) {
-    //跳转登录页面
     router.push('/login');
   }
   const res = await loginApi.logininfo();
   loginAdmin.value = res;
-  // adminStore().update(res);
 }
+
 
 const editDialogVisible = ref(false);
 const editFormRef = ref();
 const editForm = reactive({
+  id: '',          // ← 新增
   username: '',
   email: '',
   phone: '',
   photo: ''
 });
+
 const editRules = {
   username: [{required: true, message: '请输入用户名', trigger: 'blur'}],
   email: [{type: 'email', message: '邮箱格式不正确', trigger: ['blur', 'change']}],
@@ -77,7 +68,15 @@ function handleSelect(key) {
 }
 
 async function openEditDialog() {
-  // 用当前登录信息预填
+  // 先设置当前编辑对象为“自己”
+  editForm.id = loginAdmin.value?.id;
+
+  // 普通用户只能改自己（管理员不受限）
+  if (loginAdmin.value.roles !== 1 && loginAdmin.value.id !== editForm.id) {
+    ElMessage.error('普通用户不能修改其他用户的信息');
+    return;
+  }
+
   editForm.username = loginAdmin.value?.username || '';
   editForm.email = loginAdmin.value?.email || '';
   editForm.phone = loginAdmin.value?.phone || '';
@@ -85,17 +84,21 @@ async function openEditDialog() {
   editDialogVisible.value = true;
 }
 
+
+
 async function submitEdit() {
   editFormRef.value?.validate(async (valid) => {
     if (!valid) return;
     try {
       // 直接调用你已有的编辑接口
       await userAPI.edit({
+        id: loginAdmin.value.id,  // ← 新增
         username: editForm.username,
         email: editForm.email,
         phone: editForm.phone,
         photo: editForm.photo
-      }); // user_api.js 的 edit 方法已是 PUT /api/user，传对象即可
+      });
+
       ElMessage.success('保存成功');
       editDialogVisible.value = false;
       await getLogin(); // 刷新头部昵称等
@@ -106,8 +109,9 @@ async function submitEdit() {
 }
 
 //---------
-const token = localStorage.getItem('token') || '';
-const authHeaders = {Authorization: 'Bearer ' + token};
+const authToken = localStorage.getItem('token') || '';
+const authHeaders = { Authorization: authToken };
+
 
 
 function beforeAvatarUpload(file) {
@@ -156,12 +160,12 @@ function handleMenu(key) {
 // 退出
 function logout() {
   // 清除Token
-  // tokenStore().update(null);
-  // adminStore().update(null);
-  // sessionS
+  localStorage.removeItem('token');
+  localStorage.removeItem('userInfo');
   // 跳转到登录
-  router.push('/login')
+  router.push('/login');
 }
+
 
 // 左侧菜单展开折叠
 const isCollapse = ref(false);
@@ -333,7 +337,7 @@ async function verifyCode(code) {
                    default-active="/charts" text-color="#fff" :collapse="isCollapse"
                    @select="handleMenu">
             <!-- 动态生成菜单 -->
-            <el-sub-menu v-for="(menu, index) in menuData" :index="index.toString()">
+            <el-sub-menu v-for="(menu, index) in menuData" :index="index.toString()" :key="menu.name">
               <template #title>
                 <component
                     class="icons"
@@ -342,7 +346,7 @@ async function verifyCode(code) {
                 </component>
                 <span>{{ menu.name }}</span>
               </template>
-              <el-menu-item v-for="(child, ind) in menu.children" :index="child.path">
+              <el-menu-item v-for="(child, ind) in menu.children" :index="child.path" :key="child.path">
                 <el-icon>
                   <component
                       :is="child.icon">

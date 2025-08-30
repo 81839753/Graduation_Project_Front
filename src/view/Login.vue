@@ -1,10 +1,12 @@
 <script setup>
-import {reactive, ref, onMounted} from 'vue';
-import {ElMessage} from 'element-plus'
-import {useRouter} from 'vue-router'
-import loginApi from '../api/login_api.js'
-import userApi from '../api/user_api.js'
+import { reactive, ref, onMounted } from 'vue';
+import { ElMessage } from 'element-plus';
+// import router from '@/router';
+import { useRouter } from 'vue-router';
+import loginApi from '../api/login_api.js';
+import userApi from '../api/user_api.js';
 
+// 定义用户登录信息
 const user = ref({
   phone: '',
   password: '',
@@ -12,6 +14,7 @@ const user = ref({
   key: ''
 });
 
+// 定义注册信息
 const registerUser = ref({
   username: '', // 添加用户名字段
   phone: '',
@@ -22,7 +25,7 @@ const registerUser = ref({
   key: ''
 });
 
-const isRegister = ref(false);
+const isRegister = ref(false); // 是否切换到注册页面
 
 // 用户类型选项
 const userTypeOptions = [
@@ -32,34 +35,98 @@ const userTypeOptions = [
 
 onMounted(function () {
   localStorage.removeItem("token");
-  // 加载验证码
-  loadCaptcha();
-})
+  loadCaptcha(); // 加载验证码
+});
 
 // 获取路由对象
 const router = useRouter();
+// const router =router;
 
 // 验证码图片数据
 const captcha = ref("");
 
+// 提交登录方法
+async function onLogin() {
+  try {
+    // 注意：request.js拦截器会自动解包，直接返回data字段的值
+    const token = await loginApi.login({
+      phone: user.value.phone,
+      password: user.value.password,
+      captcha: user.value.captcha,
+      key: user.value.key
+    });
 
-const onSubmit = async () => {
-  const res = await loginApi.login(user.value);
-  if (res) {
-    router.push("/")
-    localStorage.setItem("token",res);
+    // 由于拦截器已经解包，token就是直接返回的值
+    if (!token) {
+      ElMessage.error('登录失败，未获取到Token');
+      return;
+    }
+
+    // 1) 存 token
+    localStorage.setItem('token', token);
+    console.log('Token saved:', token);
+
+    // 2) 拉用户信息
+    const ui = await loginApi.logininfo();
+    console.log('User info retrieved:', ui);
+
+    localStorage.setItem('userInfo', JSON.stringify(ui));
+
+    // 3) 角色判断
+    const roleNum = Number(ui?.roles ?? ui?.role ?? ui?.user_type);
+    console.log('User roles:', ui?.roles, 'Converted role number:', roleNum);
+
+    const isAdmin = roleNum === 1;
+    console.log('Is admin:', isAdmin);
+
+    // 使用条件日志记录路由跳转
+    if (isAdmin) {
+      console.log("++++++++++++++++++++++++++++++++++++")
+      console.log(isAdmin)
+      console.log('Redirecting to admin interface: /index');
+      router.push('/');
+    } else {
+      console.log('Redirecting to client interface: /client');
+      router.push('/client');
+    }
+  } catch (err) {
+    console.error('Login error:', err);
+    ElMessage.error('登录失败，请重试');
   }
 }
 
+
+
+
+
+
 // 加载验证码
 const loadCaptcha = async () => {
-  const res = await loginApi.captcha();
-  user.value.key = res.key;
-  registerUser.value.key = res.key; // 同时设置注册表单的key
-  captcha.value = res.base;
-}
+  try {
+    const res = await loginApi.captcha();
+    if (res && res.key) {
+      user.value.key = res.key;  // 保存验证码的 key
+      registerUser.value.key = res.key; // 同时保存到注册表单
+      captcha.value = res.base; // 图片数据
+    } else {
+      ElMessage.error('验证码加载失败');
+    }
+  } catch (error) {
+    console.error('Captcha load error:', error);
+    ElMessage.error('验证码加载失败');
+  }
+};
 
-const onRegister = async () => {  // 表单验证
+// const loadCaptcha = async () => {
+//   const res = await loginApi.captcha();
+//   user.value.key = res.key;
+//   registerUser.value.key = res.key; // 同时设置注册表单的key
+//   captcha.value = res.base;
+// }
+
+// 注册方法
+const onRegister = async () => {
+  // 表单验证
   if (!registerUser.value.username) {
     ElMessage.error('用户名不能为空');
     return;
@@ -79,6 +146,7 @@ const onRegister = async () => {  // 表单验证
     ElMessage.error('请选择用户类型');
     return;
   }
+
   // 调用正确的API方法
   try {
     const res = await userApi.add({
@@ -89,6 +157,7 @@ const onRegister = async () => {  // 表单验证
       captcha: registerUser.value.captcha,
       key: registerUser.value.key
     });
+
     if (res) {
       ElMessage.success('注册成功');
       isRegister.value = false;
@@ -104,8 +173,8 @@ const onRegister = async () => {  // 表单验证
     ElMessage.error('注册失败: ' + (error.message || '请重试'));
   }
 }
-
 </script>
+
 
 <!-- 系统登录界面-->
 <template>
@@ -143,7 +212,7 @@ const onRegister = async () => {  // 表单验证
              class="img-verCode" @click="loadCaptcha">
       </el-form-item>
       <el-form-item>
-        <el-button class="btn-login" type="success" @click="onSubmit">登录</el-button>
+        <el-button class="btn-login" type="success" @click="onLogin">登录</el-button>
       </el-form-item>
 
       <!-- 修改为文字链接 -->
