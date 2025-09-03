@@ -50,19 +50,49 @@
 
       <el-table-column label="操作" width="250">
         <template #default="scope">
-          <!-- 使用 flex 布局实现两列显示 -->
-          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-            <el-button v-if="isAdmin" size="small" type="primary" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button v-if="isAdmin" size="small" type="danger" @click="handleDelete(scope.row.id, scope.row.title)">删除</el-button>
-            <el-button size="small" type="primary" @click="toggleComments(scope.row.id)">
+          <!-- 使用 grid 布局实现两列显示 -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <el-button
+                v-if="isAdmin"
+                size="small"
+                type="primary"
+                @click="handleEdit(scope.row)"
+                style="width: 60px; height: 32px; line-height: 32px; margin-left: 0 !important;"
+            >
+              编辑
+            </el-button>
+            <el-button
+                v-if="isAdmin"
+                size="small"
+                type="danger"
+                @click="handleDelete(scope.row.id, scope.row.title)"
+                style="width: 60px; height: 32px; line-height: 32px; margin-left: 0 !important;"
+            >
+              删除
+            </el-button>
+            <el-button
+                size="small"
+                type="primary"
+                @click="toggleComments(scope.row.id)"
+                style="width: 60px; height: 32px; line-height: 32px; margin-left: 0 !important;"
+            >
               {{ getCommentButtonText(scope.row.id) }}
             </el-button>
-            <el-button size="small" type="primary" @click="toggleNotifications(scope.row.id)">
+            <el-button
+                size="small"
+                type="primary"
+                @click="toggleNotifications(scope.row.id)"
+                style="width: 60px; height: 32px; line-height: 32px; margin-left: 0 !important;"
+            >
               {{ getNotificationButtonText(scope.row.id) }}
             </el-button>
           </div>
         </template>
       </el-table-column>
+
+
+
+
 
     </el-table>
 

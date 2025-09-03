@@ -67,7 +67,7 @@ const initChart = async () => {
     // 处理数据格式
     const chartData = rawData.map((item: any) => ({
       value: item.participantCount,
-      name: item.title
+      name: `${item.title} (${item.participantCount}人)`
     }))
 
     console.log('处理后的图表数据:', chartData)
@@ -79,9 +79,16 @@ const initChart = async () => {
         text: '活动参与情况统计',
         left: 'center'
       },
-      legend: {
-        top: 'bottom'
-      },
+      // legend: {
+      //   top: 'bottom',
+      //   bottom: 30,           // 增加底部间距
+      //   padding: [10, 0, 10, 0], // 内边距
+      //   itemGap: 15,          // 图例项间距
+      //   textStyle: {
+      //     fontSize: 12,
+      //     lineHeight: 16
+      //   }
+      // },
       toolbox: {
         show: true,
         feature: {
@@ -105,6 +112,7 @@ const initChart = async () => {
         }
       ]
     }
+
     console.log('图表配置:', option)
 
     // 隐藏加载状态并设置配置
