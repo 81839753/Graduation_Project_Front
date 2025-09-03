@@ -35,7 +35,9 @@ const searchObj = ref({
   current: 1,
   limit: 5,
   event_id: '', // 支持按活动查评论
-  user_id: ''//支持按照用户查评论
+  user_id: '', //支持按照用户查评论
+  event_title: '',  // 新增：支持按活动标题查评论
+  username: ''      // 新增：支持按用户名查评论
 })
 
 // 新增/编辑评论
@@ -61,8 +63,16 @@ const handleQuery = async () => {
 }
 
 // 重置
+// 重置
 const handleReset = async () => {
-  searchObj.value = { current: 1, limit: 10, event_id: '', user_id: '' }
+  searchObj.value = {
+    current: 1,
+    limit: 5,
+    event_id: '',
+    user_id: '',
+    event_title: '',
+    username: ''
+  }
   await getPageData()
 }
 
@@ -116,11 +126,11 @@ const handleDelete = async (id: number) => {
   <div>
     <!-- 搜索栏 -->
     <el-form :inline="true" :model="searchObj" style="margin-bottom: 10px;">
-      <el-form-item label="活动ID">
-        <el-input v-model="searchObj.event_id" placeholder="请输入活动ID" />
+      <el-form-item label="活动标题">
+        <el-input v-model="searchObj.event_title" placeholder="请输入活动标题" />
       </el-form-item>
-      <el-form-item label="用户ID">
-        <el-input v-model="searchObj.user_id" placeholder="请输入用户ID" />
+      <el-form-item label="用户名">
+        <el-input v-model="searchObj.username" placeholder="请输入用户名" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery">查询</el-button>
@@ -134,8 +144,8 @@ const handleDelete = async (id: number) => {
     <!-- 表格 -->
     <el-table :data="tableData.data" border style="width: 100%">
       <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="event_id" label="活动ID" width="100" />
-      <el-table-column prop="user_id" label="用户ID" width="100" />
+      <el-table-column prop="event_title" label="活动标题" width="150" />
+      <el-table-column prop="username" label="用户名" width="150" />
       <el-table-column prop="comment_text" label="评论内容" />
       <el-table-column prop="created_at" label="创建时间" width="180" />
       <el-table-column  v-if="isAdmin" label="操作" width="200" fixed="right">

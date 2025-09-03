@@ -20,9 +20,9 @@ getLogin();
 // 原始菜单（不变更，不在运行时被修改）
 const allMenus = [
   { name: '用户管理', icon: 'User', children: [ {name:'用户列表', icon:'UserFilled', path:'/user'} ] },
-  { name: '通知管理', icon: 'Bell', children: [ {name:'通知列表', icon:'Menu', path:'/notification'}, {name:'阅读记录', icon:'TrendCharts', path:'/notificationread'} ] },
+  { name: '通知管理', icon: 'Bell', children: [ {name:'通知列表', icon:'Menu', path:'/notification'} ] },
   { name: '活动管理', icon: 'Notebook', children: [ {name:'活动列表', icon:'Document', path:'/event'}, {name:'活动评论', icon:'ChatLineRound', path:'/comment'}, {name:'活动参与情况', icon:'Connection', path:'/participant'} ] },
-  { name: '审核管理', icon: 'EditPen', children: [ {name:'审核列表', icon:'Notification', path:'/approval'} ] },
+  // { name: '审核管理', icon: 'EditPen', children: [ {name:'审核列表', icon:'Notification', path:'/approval'} ] },
 ];
 
 
@@ -296,7 +296,6 @@ async function verifyCode(code) {
                  text-color="#393939"
                  active-text-color="#ffd04b"
                  @select="handleSelect">
-
           <el-menu-item index="0">
             <img style="height: 80%" src="@/assets/logo.png" alt="秒聚"/>
             <span
@@ -318,9 +317,9 @@ async function verifyCode(code) {
               </el-icon>
             </el-menu-item>
           </el-sub-menu>
-
         </el-menu>
       </el-header>
+
       <el-container>
         <el-aside
             width="200px"
