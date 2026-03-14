@@ -16,8 +16,6 @@ const chartContainer = ref<HTMLDivElement | null>(null)
 let chartInstance: echarts.ECharts | null = null
 
 // 获取活动参与数据
-// 获取活动参与数据
-// 获取活动参与数据
 const getParticipantData = async () => {
   try {
     const response = await api.eventsAndParticipants()
@@ -75,10 +73,10 @@ const initChart = async () => {
 
     // 图表配置
     const option = {
-      title: {
-        text: '活动参与情况统计',
-        left: 'center'
-      },
+      // title: {
+      //   text: '活动参与情况统计',
+      //   left: 'center'
+      // },
       // legend: {
       //   top: 'bottom',
       //   bottom: 30,           // 增加底部间距

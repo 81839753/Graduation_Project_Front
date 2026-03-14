@@ -46,6 +46,7 @@
           <img :src="scope.row.photo || defaultAvatar" style="width:50px;height:50px;" />
         </template>
       </el-table-column>
+
       <el-table-column label="电话">
         <template #default="{ row }">
           {{ row.phone ? row.phone.replace(/^(\d{3})\d+(\d{4})$/, '$1****$2') : '' }}

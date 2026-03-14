@@ -4,7 +4,7 @@ import { ElMessage } from 'element-plus';
 // import router from '@/router';
 import { useRouter } from 'vue-router';
 import loginApi from '../api/login_api.js';
-import userApi from '../api/user_api.js';
+import userApi from '../api/user_api.js';   //调用user中的add接口，实现注册功能
 
 // 定义用户登录信息
 const user = ref({
@@ -20,18 +20,12 @@ const registerUser = ref({
   phone: '',
   password: '',
   confirmPassword: '',
-  userType: '', // 添加用户类型字段
   captcha: '',
   key: ''
 });
 
 const isRegister = ref(false); // 是否切换到注册页面
 
-// 用户类型选项
-const userTypeOptions = [
-  { label: '教师', value: 'teacher' },
-  { label: '学生', value: 'student' }
-];
 
 onMounted(function () {
   localStorage.removeItem("token");
@@ -142,10 +136,6 @@ const onRegister = async () => {
     return;
   }
 
-  if (!registerUser.value.userType) {
-    ElMessage.error('请选择用户类型');
-    return;
-  }
 
   // 调用正确的API方法
   try {
@@ -153,7 +143,6 @@ const onRegister = async () => {
       username: registerUser.value.username, // 添加用户名
       phone: registerUser.value.phone,
       password: registerUser.value.password,
-      user_type: registerUser.value.userType, // 添加用户类型
       captcha: registerUser.value.captcha,
       key: registerUser.value.key
     });
@@ -166,7 +155,6 @@ const onRegister = async () => {
       registerUser.value.phone = '';
       registerUser.value.password = '';
       registerUser.value.confirmPassword = '';
-      registerUser.value.userType = '';
       registerUser.value.captcha = '';
     }
   } catch (error) {
@@ -183,33 +171,23 @@ const onRegister = async () => {
     <el-form v-if="!isRegister" class="form-login" :model="user">
       <el-row>
         <el-col :span="10">
-          <img style="width: 100px" src="@/assets/logo.png" alt="易视界"/>
+          <img style="width: 100px" src="@/assets/logo.png" />
         </el-col>
         <el-col :span="14">
           <h1>系统登录</h1>
         </el-col>
       </el-row>
       <el-form-item>
-        <el-input v-model="user.phone"
-                  placeholder="请输入手机号"
-                  :prefix-icon="User"
-                  maxlength="16"></el-input>
+        <el-input v-model="user.phone" placeholder="请输入手机号" :prefix-icon="User" maxlength="16"></el-input>
       </el-form-item>
       <el-form-item>
-        <el-input v-model="user.password"
-                  placeholder="请输入密码"
-                  show-password
-                  :prefix-icon="Lock"
-                  maxlength="16"></el-input>
+        <el-input v-model="user.password" placeholder="请输入密码" show-password :prefix-icon="Lock"
+          maxlength="16"></el-input>
       </el-form-item>
       <el-form-item>
-        <el-input v-model="user.captcha"
-                  placeholder="验证码"
-                  :prefix-icon="Key"
-                  maxlength="5"
-                  class="input-verCode"></el-input>
-        <img :src="captcha"
-             class="img-verCode" @click="loadCaptcha">
+        <el-input v-model="user.captcha" placeholder="验证码" :prefix-icon="Key" maxlength="5"
+          class="input-verCode"></el-input>
+        <img :src="captcha" class="img-verCode" @click="loadCaptcha">
       </el-form-item>
       <el-form-item>
         <el-button class="btn-login" type="success" @click="onLogin">登录</el-button>
@@ -226,7 +204,7 @@ const onRegister = async () => {
     <el-form v-else class="form-login" :model="registerUser">
       <el-row>
         <el-col :span="10">
-          <img style="width: 100px" src="@/assets/logo.png" alt="易视界"/>
+          <img style="width: 100px" src="@/assets/logo.png" />
         </el-col>
         <el-col :span="14">
           <h1>用户注册</h1>
@@ -234,51 +212,23 @@ const onRegister = async () => {
       </el-row>
       <!-- 注册字段 -->
       <el-form-item>
-        <el-input v-model="registerUser.username"
-                  placeholder="请输入姓名"
-                  :prefix-icon="User"
-                  maxlength="20"></el-input>
+        <el-input v-model="registerUser.username" placeholder="请输入用户名" :prefix-icon="User" maxlength="20"></el-input>
       </el-form-item>
       <el-form-item>
-        <el-input v-model="registerUser.phone"
-                  placeholder="请输入手机号"
-                  :prefix-icon="User"
-                  maxlength="16"></el-input>
+        <el-input v-model="registerUser.phone" placeholder="请输入手机号" :prefix-icon="User" maxlength="16"></el-input>
       </el-form-item>
       <el-form-item>
-        <el-input v-model="registerUser.password"
-                  placeholder="请输入密码"
-                  show-password
-                  :prefix-icon="Lock"
-                  maxlength="16"></el-input>
+        <el-input v-model="registerUser.password" placeholder="请输入密码" show-password :prefix-icon="Lock"
+          maxlength="16"></el-input>
       </el-form-item>
       <el-form-item>
-        <el-input v-model="registerUser.confirmPassword"
-                  placeholder="请确认密码"
-                  show-password
-                  :prefix-icon="Lock"
-                  maxlength="16"></el-input>
+        <el-input v-model="registerUser.confirmPassword" placeholder="请确认密码" show-password :prefix-icon="Lock"
+          maxlength="16"></el-input>
       </el-form-item>
       <el-form-item>
-        <el-select v-model="registerUser.userType"
-                   placeholder="请选择用户类型"
-                   style="width: 100%">
-          <el-option
-              v-for="item in userTypeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value">
-          </el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item>
-        <el-input v-model="registerUser.captcha"
-                  placeholder="验证码"
-                  :prefix-icon="Key"
-                  maxlength="5"
-                  class="input-verCode"></el-input>
-        <img :src="captcha"
-             class="img-verCode" @click="loadCaptcha">
+        <el-input v-model="registerUser.captcha" placeholder="验证码" :prefix-icon="Key" maxlength="5"
+          class="input-verCode"></el-input>
+        <img :src="captcha" class="img-verCode" @click="loadCaptcha">
       </el-form-item>
       <el-form-item>
         <el-button class="btn-login" type="success" @click="onRegister">注册</el-button>
@@ -383,7 +333,8 @@ h1 {
   display: block;
   text-align: center;
   font-size: 14px;
-  color: #0066cc; /* 深蓝色 */
+  color: #0066cc;
+  /* 深蓝色 */
   cursor: pointer;
   margin-top: 10px;
   text-decoration: none;
@@ -391,7 +342,8 @@ h1 {
 }
 
 .register-link:hover {
-  color: #004080; /* 悬停时颜色加深 */
+  color: #004080;
+  /* 悬停时颜色加深 */
 }
 
 /* 动画 */
@@ -400,10 +352,10 @@ h1 {
     opacity: 0;
     transform: translateY(30px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-
 </style>

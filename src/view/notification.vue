@@ -33,8 +33,8 @@
         <el-table-column prop="type" label="类型" width="120" />
         <el-table-column prop="title" label="标题" />
         <el-table-column prop="content" label="内容" />
-        <el-table-column prop="related_event_id" label="关联活动ID" width="120" />
-        <el-table-column prop="sender_id" label="发送人ID" width="120" />
+<!--        <el-table-column prop="related_event_id" label="关联活动ID" width="120" />-->
+<!--        <el-table-column prop="sender_id" label="发送人ID" width="120" />-->
         <el-table-column prop="created_at" label="创建时间" width="180" />
         <el-table-column v-if="isAdmin" label="操作" width="200">
           <template #default="scope">
